@@ -1,0 +1,18 @@
+{
+  "cards": [
+    {
+      "name": "Example Card",
+      "patterns": ["example-card"],
+      "file_types": ["csv", "pdf"]
+    }
+  ],
+  "budgets": {
+    "CC": 11000,
+    "Travel": 4200,
+    "Discover": 7000,
+    "Amex": 30600,
+    "Apple Card": 4200,
+    "Citi Bank": 7400,
+    "Savings": 0
+  }
+}

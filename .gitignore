@@ -1,0 +1,12 @@
+# Personal financial data -- never commit
+statements/
+Payments.xlsx
+processing.log
+
+# Editor
+.vscode/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/

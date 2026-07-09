@@ -9,6 +9,7 @@ from openpyxl import Workbook, load_workbook
 from . import accounts, config, paths
 from .dashboard import flat_writer, writer
 from .parsers import common, csv_parser, pdf_parser
+from .parsers import savings_transactions as savings_txn_parser
 from .storage import account_summary, transactions_log
 
 
@@ -54,7 +55,10 @@ def import_statement_file(path: Path, card_name: str, sheet_name: str = "Transac
         new_balance_total = None
         closing_sheet_name = None
     else:
-        parsed = pdf_parser.parse_pdf_transactions(path, card_name)
+        if accounts._account_label(card_name) == "Savings":
+            parsed = savings_txn_parser.parse_pdf_savings_transactions(path, card_name)
+        else:
+            parsed = pdf_parser.parse_pdf_transactions(path, card_name)
         new_balance_total = pdf_parser.parse_pdf_new_balance_total(path)
         closing_sheet_name = pdf_parser.parse_pdf_statement_closing_sheet_name(path)
 

@@ -63,7 +63,7 @@ def _is_noise_token(token: str) -> bool:
     token = str(token).strip()
     if not token:
         return True
-    if token.startswith("CONF#"):
+    if token.upper().startswith("CONF#"):
         return True
     if re.fullmatch(r"\d{2}/\d{2}", token):
         return True

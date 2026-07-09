@@ -15,7 +15,7 @@ ACCOUNT_LABELS = {
     "BofA Savings": "Savings",
 }
 
-ACCOUNT_ORDER = ["CC", "Travel", "Discover", "Amex", "Apple Card", "Citi Bank", "Savings"]
+ACCOUNT_ORDER = ["CC", "Travel", "Discover", "Amex", "Apple Card", "Citi Bank"]
 
 REFERENCE_DASHBOARD_SHEET = "JUN-26"
 

@@ -4,6 +4,7 @@ from openpyxl import Workbook, load_workbook
 
 from card_spend_tracker.importer import import_statement_file
 from card_spend_tracker.parsers import pdf_parser
+from card_spend_tracker.parsers import savings_transactions as savings_txn_parser
 
 
 def _seed_dashboard_sheet(workbook, sheet_name, debt_labels, family_labels):
@@ -141,3 +142,44 @@ def test_import_splits_transactions_across_month_sheets(isolated_paths, monkeypa
     assert jun_ws["R9"].value == 25.0
     # New Balance Total is attributed to the closing month's sheet (June).
     assert jun_ws["L10"].value == 3451.04
+
+
+def test_savings_transactions_table_renders_and_is_removed_from_spending_vs_budget(isolated_paths, monkeypatch):
+    isolated_paths.CONFIG_FILE.write_text(json.dumps({"cards": [], "budgets": {}}), encoding="utf-8")
+
+    pdf_path = isolated_paths.ROOT / "statement.pdf"
+    pdf_path.write_bytes(b"not a real pdf")
+
+    monkeypatch.setattr(pdf_parser, "parse_pdf_transactions", lambda path, card_name: [])
+    monkeypatch.setattr(pdf_parser, "parse_pdf_new_balance_total", lambda path: None)
+    monkeypatch.setattr(
+        savings_txn_parser,
+        "parse_pdf_savings_transactions",
+        lambda path, card_name: [
+            {"date": "2026-09-05", "description": "Zelle payment from FRIEND", "amount": 100.0, "card_name": card_name},
+            {"date": "2026-09-10", "description": "Mobile Banking payment to CRD", "amount": -50.0, "card_name": card_name},
+        ],
+    )
+
+    import_statement_file(pdf_path, "BofA Savings", "SEP-26")
+
+    ws = load_workbook(isolated_paths.OUTPUT_FILE)["SEP-26"]
+
+    # Savings no longer appears as a row in Spending vs. Budget's fixed account list.
+    k_column_values = [ws[f"K{r}"].value for r in range(9, 16)]
+    assert "Savings" not in k_column_values
+
+    # Itemized Savings Transactions table -- the only Savings table now.
+    assert ws["W7"].value == "Savings Transactions"
+    assert ws["W9"].value == "2026-09-05"
+    assert ws["X9"].value == "Zelle payment from FRIEND"
+    assert ws["Y9"].value == 100.0
+    assert ws["W10"].value == "2026-09-10"
+    assert ws["Y10"].value == -50.0
+    assert ws["X11"].value == "Total"
+    assert ws["Y11"].value == "=SUM(Y9:Y10)"
+
+    # Savings deposits/withdrawals must not leak into the card-only Transaction Detail table.
+    q_column_values = [ws[f"Q{r}"].value for r in range(9, 20) if ws[f"Q{r}"].value]
+    assert "Zelle payment from FRIEND" not in q_column_values
+    assert "Mobile Banking payment to CRD" not in q_column_values

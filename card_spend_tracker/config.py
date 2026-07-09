@@ -22,7 +22,6 @@ DEFAULT_CONFIG = {
         "Amex": 30600,
         "Apple Card": 4200,
         "Citi Bank": 7400,
-        "Savings": 0,
     },
 }
 
